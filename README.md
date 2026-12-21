@@ -32,7 +32,8 @@ Em **Consultar base do INCRA**, a opção **Consultar backup da GeoOne** vem des
 | SIGEF | Geoportal do INCRA | Uma camada com todas as naturezas e situações por padrão. O grupo de cada parcela é definido pelos atributos `natureza` e `status`. |
 | SNCI | Acervo Fundiário | Uma camada com imóveis particulares e públicos. O campo `natureza` identifica a classificação da base de origem. |
 | Assentamentos e territórios quilombolas | Acervo Fundiário | Uma camada por consulta, conforme a opção escolhida. |
-| Faixa de domínio do DNIT | Indisponível nesta ferramenta | Selecione o backup da GeoOne para consultar as faixas de domínio. |
+
+**Faixas de domínio do DNIT.** Abra **Camadas de Interesse**, selecione **Faixas de domínio 2024 (DNIT)** e defina a área de consulta. A ferramenta usa automaticamente o backup da GeoOne.
 
 **SIGEF.** Em **Parâmetros avançados**, selecione as naturezas e os status desejados. Por exemplo, para consultar somente imóveis particulares registrados, escolha **Particular** e **Registrada**. Quando houver um identificador compatível, o campo `base_INCRA` oferece links para a parcela, os vértices em CSV e os limites em Shapefile.
 
@@ -48,7 +49,7 @@ Em **Consultar base do INCRA**, a opção **Consultar backup da GeoOne** vem des
 
 | Ferramenta | Para que serve |
 |---|---|
-| Consultar base do INCRA | Obter as parcelas e as demais camadas descritas em [Fontes dos dados](#fontes-dos-dados). |
+| Consultar base do INCRA | Consultar SIGEF, SNCI, assentamentos e territórios quilombolas. |
 | Camadas de interesse | Consultar dados complementares do IBGE, ICMBio e DNIT, como municípios, estações geodésicas, áreas de conservação e faixas de domínio. |
 
 ### 2. Fluxo de processamento
