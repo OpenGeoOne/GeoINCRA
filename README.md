@@ -4,6 +4,10 @@
 
 # GeoINCRA
 
+[![QGIS 3.40–4.x](https://img.shields.io/badge/QGIS-3.40--4.x-80b918)](metadata.txt)
+[![License GPLv3](https://img.shields.io/badge/License-GPLv3-007ec6)](LICENSE)
+[![Python 3.12 (testado)](https://img.shields.io/badge/Python-3.12%20%28testado%29-d4ac0d)](ESTRUTURA.md)
+
 GeoINCRA is a QGIS plugin built for rural land surveying and georeferencing in Brazil. It helps surveyors access INCRA data, prepare SIGEF spreadsheets and work with Brazilian cadastral records.
 
 O **GeoINCRA** reúne 14 ferramentas para o georreferenciamento de imóveis rurais no QGIS. Você pode consultar parcelas, organizar vértices e limites, preparar a planilha do Sistema de Gestão Fundiária (SIGEF) e transformar memoriais descritivos em camadas ou documentos HTML.
@@ -161,7 +165,7 @@ Consulte o [mapa do código e das 14 ferramentas](ESTRUTURA.md) para localizar o
 
 ## Colaboradores
 
-<a href="https://georondonia.ifro.edu.br/"><img src="https://georondonia.ifro.edu.br/wp-content/uploads/2022/12/LOGOTIPO-projeto-Geo-Rondonia-e1670880624369-146x90.png" height="65" alt="Projeto GeoRondônia"></a>
+<a href="https://georondonia.ifro.edu.br/"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ54YGX5pspl-DbSUaCVxV2-Vupsct5M64kRVbbTl1X8kjmRG4dnxhJuDk&s=10" height="65" alt="Projeto GeoRondônia"></a>
 <a href="https://www.instagram.com/abeca.pe/"><img src="https://user-images.githubusercontent.com/25651083/178548305-85664a78-1dcc-4fda-9a07-af450480a32d.jpg" height="65" alt="ABECA-PE"></a>
 <a href="https://sites.google.com/view/labat/01"><img src="https://user-images.githubusercontent.com/25651083/179381253-1805dd57-1bf7-4eb4-9608-c2fb0bd4c93b.jpg" height="65" alt="DECart-UFPE"></a>
 <a href="https://www.acgeoengenharia.com.br/"><img src="https://user-images.githubusercontent.com/88212377/161191725-f37650ff-1fba-4cae-8145-af45f1c599d1.jpg" height="65" alt="ACGEO Engenharia"></a>
