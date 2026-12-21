@@ -104,14 +104,12 @@ class ConsultarBaseIncra(QgsProcessingAlgorithm):
         "snci_privado",
         "assentamentos",
         "quilombolas",
-        "faixa_dominio_dnit",
     ]
     NOMES = [
         "SIGEF — Geoportal INCRA",
         "SNCI — Acervo Fundiário",
         "Assentamentos — Acervo Fundiário",
         "Territórios quilombolas — Acervo Fundiário",
-        "Faixa de domínio — DNIT",
     ]
 
     def tags(self):
@@ -122,7 +120,6 @@ class ConsultarBaseIncra(QgsProcessingAlgorithm):
             "INCRA",
             "assentamentos",
             "quilombolas",
-            "DNIT",
         ]
 
     def name(self):
@@ -150,8 +147,7 @@ class ConsultarBaseIncra(QgsProcessingAlgorithm):
             "preservando as geometrias completas.</p>"
             "<p>A opção <b>Consultar backup da GeoOne</b> utiliza a cópia da base "
             "com a data indicada no nome da camada. Desmarque-a para consultar "
-            "diretamente os serviços do INCRA, conforme a disponibilidade. "
-            "A faixa de domínio do DNIT só está disponível no backup.</p>"
+            "diretamente os serviços do INCRA, conforme a disponibilidade.</p>"
             "<p>Na primeira consulta direta ao Acervo Fundiário, o plugin baixa "
             "os limites estaduais do Hugging Face (6,87 MiB) e os guarda no cache local.</p>"
             "<p>O <b>SIGEF</b> reúne as parcelas do Geoportal do INCRA. "
@@ -243,6 +239,10 @@ class ConsultarBaseIncra(QgsProcessingAlgorithm):
             raise QgsProcessingException(
                 "Parâmetros da versão anterior. Selecione CAMADA e revise os filtros."
             )
+        if str(p.get("CAMADA")) == "4":
+            raise QgsProcessingException(
+                "Para consultar faixas de domínio do DNIT, use Camadas de Interesse."
+            )
         op = self.parameterAsEnum(p, "CAMADA", c)
         base = self.IDS[op]
         sigef = op == 0
@@ -259,10 +259,6 @@ class ConsultarBaseIncra(QgsProcessingAlgorithm):
         if not self.parameterAsBool(p, "GEOONE", c):
             if sigef:
                 return self.oficial(p, c, f, ext, crs, expr)
-            if op == 4:
-                raise QgsProcessingException(
-                    "DNIT disponível apenas na GeoOne."
-                )
             from ...auxiliares.acervo_fundiario import ConsultaAcervoFundiario
 
             ac = ConsultaAcervoFundiario()
