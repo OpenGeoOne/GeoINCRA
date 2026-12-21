@@ -34,20 +34,46 @@ from qgis.core import QgsProcessingProvider
 from qgis.PyQt.QtGui import QIcon
 import os
 
-from .algorithms.connectbase import ConnectBase
-from .algorithms.getSpreadsheet import getSpreadsheet
-from .algorithms.addFeat import addFeat
-from .algorithms.createTemplate import createTemplate
-from .algorithms.addWkt import addWkt
-from .algorithms.toTopoGeo import ToTopoGeo
-from .algorithms.fillCodes import FillCodes
-from .algorithms.interpVerticeV import InterpolarVerticeV
-from .algorithms.createTemplate2 import createTemplate2
-from .algorithms.layersFromSheet import LayersFromSheet
-from .algorithms.layersOfInterest import LayersOfInterest
-from .algorithms.layersFromPDF import LayersFromPDF
-from .algorithms.dividedByRoad import DividedByRoad
-from .algorithms.conversorMemorial import ConversorMemorial
+# 1. Consultas a bases de referência
+from .algorithms.consultas.consultar_base_incra import ConsultarBaseIncra
+from .algorithms.consultas.consultar_camadas_interesse import ConsultarCamadasInteresse
+
+# 2. Fluxo de processamento
+from .algorithms.processamento.alimentar_camada_vertice import AlimentarCamadaVertice
+from .algorithms.processamento.converter_csv_point_z import ConverterCsvPointZ
+from .algorithms.processamento.preencher_codigo_vertice import PreencherCodigoVertice
+from .algorithms.processamento.dividir_parcela_estrada import DividirParcelaEstrada
+from .algorithms.processamento.interpolar_vertice_v import InterpolarVerticeV
+
+# 3. Preenchimento da planilha ODS
+from .algorithms.planilhas.baixar_planilha_sigef import BaixarPlanilhaSigef
+from .algorithms.planilhas.gerar_txt_planilha import GerarTxtPlanilha
+from .algorithms.planilhas.georural_para_planilha import GeoRuralParaPlanilha
+
+# 4. Importação como camadas no QGIS
+from .algorithms.importacao.importar_planilha_ods import ImportarPlanilhaOds
+from .algorithms.importacao.importar_memorial_pdf import ImportarMemorialPdf
+
+# 5. Conversão e integração
+from .algorithms.conversao.converter_memorial_cartorio import ConverterMemorialCartorio
+from .algorithms.conversao.georural_para_topogeo import GeoRuralParaTopoGeo
+
+FERRAMENTAS = (
+    ConsultarBaseIncra,
+    ConsultarCamadasInteresse,
+    AlimentarCamadaVertice,
+    ConverterCsvPointZ,
+    PreencherCodigoVertice,
+    DividirParcelaEstrada,
+    InterpolarVerticeV,
+    BaixarPlanilhaSigef,
+    GerarTxtPlanilha,
+    GeoRuralParaPlanilha,
+    ImportarPlanilhaOds,
+    ImportarMemorialPdf,
+    ConverterMemorialCartorio,
+    GeoRuralParaTopoGeo,
+)
 
 
 class GeoINCRAProvider(QgsProcessingProvider):
@@ -69,21 +95,8 @@ class GeoINCRAProvider(QgsProcessingProvider):
         """
         Loads all algorithms belonging to this provider.
         """
-        self.addAlgorithm(ConnectBase())
-        self.addAlgorithm(getSpreadsheet())
-        self.addAlgorithm(addFeat())
-        self.addAlgorithm(createTemplate())
-        self.addAlgorithm(addWkt())
-        self.addAlgorithm(ToTopoGeo())
-        self.addAlgorithm(FillCodes())
-        self.addAlgorithm(InterpolarVerticeV())
-        self.addAlgorithm(createTemplate2())
-        self.addAlgorithm(LayersFromSheet())
-        self.addAlgorithm(LayersOfInterest())
-        self.addAlgorithm(LayersFromPDF())
-        self.addAlgorithm(DividedByRoad())
-        self.addAlgorithm(ConversorMemorial())
-
+        for ferramenta in FERRAMENTAS:
+            self.addAlgorithm(ferramenta())
 
     def id(self):
         """

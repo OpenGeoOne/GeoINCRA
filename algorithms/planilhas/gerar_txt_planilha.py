@@ -23,48 +23,48 @@
 """
 
 __author__ = 'Tiago Prudencio e Leandro França'
-__date__ = '2024-03-07'
-__copyright__ = '(C) 2024 by Tiago Prudencio e Leandro França'
+__date__ = '2022-02-13'
+__copyright__ = '(C) 2022 by Tiago Prudencio e Leandro França'
 
-from qgis.PyQt.QtCore import QCoreApplication, QProcess
+
+from ...auxiliares.caminhos import RAIZ
 from qgis.core import (Qgis, QgsProcessing,
                                            QgsProcessingException,
-                                           QgsProcessingParameterNumber,
-                                           QgsProcessingParameterBoolean,
+                       QgsProcessingParameterNumber,
+                       QgsProcessingParameterBoolean,
                                            QgsProcessingParameterFeatureSource,
                                            QgsFeatureRequest,
                                            QgsProcessingAlgorithm,
                                            QgsProcessingParameterFileDestination)
 
-from math import floor, modf
-from qgis.PyQt.QtGui import QIcon
-import os, re
-import shutil
-import platform
-from pathlib import Path
+from math import modf
+from qgis.PyQt.QtCore import QCoreApplication, QUrl
+from qgis.PyQt.QtGui import QIcon, QDesktopServices
+import os
 
 
-class createTemplate2(QgsProcessingAlgorithm):
+class GerarTxtPlanilha(QgsProcessingAlgorithm):
 
         VERTICE = 'VERTICE'
         LIMITE  = 'LIMITE'
         PARCELA  ='PARCELA'
         OUTPUT = 'OUTPUT'
         DEC_COORD = 'DEC_COORD'
-        DEC_PREC = 'DEC_PREC'
         VER_Z = 'VER_Z'
+        ABRIR = 'ABRIR'
+        DEC_PREC = 'DEC_PREC'
 
         def tr(self, string):
                 return QCoreApplication.translate('Processing', string)
 
         def createInstance(self):
-                return createTemplate2()
+                return GerarTxtPlanilha()
 
         def name(self):
-                return 'GeoRural2ODS'
+                return 'createtemplate'
 
         def displayName(self):
-                return self.tr('c. GeoRural para Planilha ODS')
+                return self.tr('b. Gerar TXT para Planilha ODS')
 
         def group(self):
                 return self.tr('3. 📋 Preenchimento da Planilha ODS')
@@ -73,26 +73,26 @@ class createTemplate2(QgsProcessingAlgorithm):
                 return 'preenchimento_planilha_ods'
 
         def icon(self):
-                return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/geoincra_pb.png'))
+                return QIcon(os.path.join(str(RAIZ), 'images/geoincra_pb.png'))
 
         def tags(self):
-                return 'GeoOne,GeoRural,INCRA,Sigef,memorial,ODS,planilha,conversão,tranformar,descritivo,documento,regularização,fundiária'.split(',')
+                return 'GeoOne,GeoRural,INCRA,Sigef,memorial,ODS,planilha,TXT,conversão,tranformar,regularização,fundiária'.split(',')
         
         def shortHelpString(self):
-                txt = "Cria uma planilha ODS do SIGEF, preenchendo-a diretamente através de Macros, a partir das camadas do banco de dados GeoRural trabalhado no QGIS."
+                txt = "Cria um arquivo de Texto (TXT) com todas os dados necessários para preencher a planilha ODS do SIGEF."
 
                 footer = '''<div>
                       <div align="center">
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/INCRA_GeoOne.jpg') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(str(RAIZ), 'images/INCRA_GeoOne.jpg') +'''"></a>
                       </div>
                       <div align="right">
                       <p align="right">
                       <a href="https://geoone.com.br/pvgeoincra/"><span style="font-weight: bold;">Conheça o curso de GeoINCRA no QGIS</span></a>
                       </p>
                       <p align="right">
-                      <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=5808"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
+                      <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=2230"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
                       </p>
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''"></a>
                       <p><i>"Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!"</i></p>
                       </div>
                     </div>'''
@@ -125,24 +125,24 @@ class createTemplate2(QgsProcessingAlgorithm):
                 )
 
                 self.addParameter(
-                        QgsProcessingParameterNumber(
-                                self.DEC_COORD,
-                                self.tr('Casas decimais das coordenadas'),
-                                type = QgsProcessingParameterNumber.Type.Integer,
-                                defaultValue = 3,
-                                minValue = 3
-                        )
-                )
+            QgsProcessingParameterNumber(
+                self.DEC_COORD,
+                self.tr('Casas decimais das coordenadas'),
+                type = QgsProcessingParameterNumber.Type.Integer,
+                defaultValue = 3,
+                minValue = 3
+            )
+        )
 
                 self.addParameter(
-                        QgsProcessingParameterNumber(
-                                self.DEC_PREC,
-                                self.tr('Casas decimais das precisões e altitude'),
-                                type = QgsProcessingParameterNumber.Type.Integer,
-                                defaultValue = 2,
-                                minValue = 2
-                        )
-                )
+            QgsProcessingParameterNumber(
+                self.DEC_PREC,
+                self.tr('Casas decimais das precisões e altitude'),
+                type = QgsProcessingParameterNumber.Type.Integer,
+                defaultValue = 2,
+                minValue = 2
+            )
+        )
 
                 self.addParameter(
             QgsProcessingParameterBoolean(
@@ -155,10 +155,18 @@ class createTemplate2(QgsProcessingAlgorithm):
                 self.addParameter(
                         QgsProcessingParameterFileDestination(
                                 self.OUTPUT,
-                                self.tr('Planilha ODS'),
-                                self.tr('Planilha OpenDocument (*.ods)')
+                                self.tr('TXT de dados da Planilha ODS'),
+                                self.tr('Texto (*.txt)')
                         )
                 )
+
+                self.addParameter(
+            QgsProcessingParameterBoolean(
+                self.ABRIR,
+                self.tr('Abrir automaticamente'),
+                defaultValue = True
+            )
+        )
 
         def vld_0(self, vertice, limite, parcela):
                 if parcela is None or parcela.featureCount() != 1:
@@ -232,16 +240,19 @@ class createTemplate2(QgsProcessingAlgorithm):
                                 raise QgsProcessingException('Cota Z com valor "{}" na feição de id {} fora dos limites permitidos!'.format(z, feat1.id()))
 
         def dd2dms(self, dd, n_digits=3):
+
                 dd = abs(dd)
                 frac, graus = modf(dd)
                 frac, minutos = modf(frac * 60)
                 segundos = round(frac * 60, n_digits)
+
                 if segundos == 60:
                         minutos += 1
                         segundos = 0
                 if minutos == 60:
                         graus += 1
                         minutos = 0
+
                 return f"{int(graus):02d} {int(minutos):02d} {segundos:0{3+n_digits}.{n_digits}f}".replace('.', ',')
 
 
@@ -260,7 +271,7 @@ class createTemplate2(QgsProcessingAlgorithm):
                                         altitude = ('{:.'+ dec_prec + 'f}').format(z).replace('.',',')
                                 else:
                                         altitude = '0,00'
-                                        self._feedback.reportError('Advertência: Ponto de código {} está com altitude igual a 0 (zero). Verifique!'.format(codigo))
+                                        # feedback.reportError('Advertência: Ponto de código {} está com altitude igual a 0 (zero). Verifique!'.format(codigo))
                                 sigma_z = ('{:.'+ dec_prec + 'f}').format(feat['sigma_z']).replace('.',',')
                                 metodo_pos = feat['metodo_pos']
                                 return codigo,longitude,sigma_x,latitude,sigma_y,altitude, sigma_z,metodo_pos
@@ -277,52 +288,17 @@ class createTemplate2(QgsProcessingAlgorithm):
                                         return tipo,confrontan,cns,matricula
                 raise QgsProcessingException(f'Erro de topologia: Limite não encontrado para ({pnt.y()}, {pnt.x()}) -> ({pnt_seg.y()}, {pnt_seg.x()})')
 
-        def generate_table_substitution(self,k, feat, vertice, limite, dec_coord, dec_prec):
+        def setInf(self, k, vertice, limite, arq, feat, dec_coord, dec_prec,prefix):
                 pnt_str = []
+                arq.write(prefix)
                 for k1, pnt in enumerate(feat[:-1]):
                         codigo, longitude, sigma_x, latitude, sigma_y, altitude, sigma_z, metodo_pos = self.vertice(pnt, vertice, dec_coord, dec_prec)
                         pnt_seg = feat[k1 + 1]
                         tipo, confrontan, cns, matricula = self.limite(pnt, pnt_seg, limite)
-                        k = k1 + 12
 
-                        values = [codigo, longitude, sigma_x, latitude, sigma_y, altitude, sigma_z, metodo_pos, tipo, cns, matricula, confrontan]
+                        arq.write('{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n'.format(codigo, longitude, sigma_x, latitude, sigma_y, altitude, sigma_z, metodo_pos, tipo, cns.replace('\n',''), matricula.replace('\n','') , confrontan.replace('\n','')))
 
-                        pnt_str.append(self.format_doc_values(k, values))
-
-                return "\n".join(pnt_str)
-
-        def setInf (self,n,vertice, limite, data, feat, dec_coord, dec_prec, table_prefix):
-                pnt_str = self.generate_table_substitution(n, feat, vertice, limite, dec_coord, dec_prec)
-
-                table_marker = f'#{table_prefix}_{n+1}' if n != 0 else r'#table_1\b'
-                data = re.sub(table_marker, pnt_str, data)
-
-                return data
-
-        def format_doc_values(self, k, values):
-                fields = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
-                return "\n".join(f'\tdoc.setValue("{fields[i]}{k}", "{value}")' for i, value in enumerate(values))
-
-        def createSheets(self, mapping, data):
-                for i,feat in enumerate (mapping[0]):
-                        if i==0:
-                                act_sheets = f'\tdoc.activate("perimetro_1")\n#table_1\n'
-                                data = data.replace('#table',act_sheets)
-                        else:
-                                add_sheets = f'\tdoc.copySheet("perimetro_1", "perimetro_1_{i+1}", "sobre")\n#copy_sheet\n'
-                                act_sheets = f'\tdoc.activate("perimetro_1_{i+1}")\n\tdoc.setValue("B4", "{i+1:03d}")\n#table_1_{i+1}\n\n#activate_sheet\n'
-                                data = data.replace('#copy_sheet',add_sheets)
-                                data = data.replace('#activate_sheet',act_sheets)
-
-                k=1
-                for parcela, features in list(mapping.items())[1:]:
-                        for feat in features:
-                                k+=1
-                                add_sheets = f'\tdoc.copySheet("perimetro_1", "perimetro_{k}", "sobre")\n#copy_sheet\n'
-                                act_sheets = f'\tdoc.activate("perimetro_{k}")\n\tdoc.setValue("B4", "{parcela:03d}")\n\tdoc.setValue("B5", "Interno")\n#table_{k}\n\n#activate_sheet\n'
-                                data = data.replace('#copy_sheet',add_sheets)
-                                data = data.replace('#activate_sheet',act_sheets)
-                return data
+                return arq
 
         def reorder_polygon_points(self,pontos):
                 ponto_inicial = None
@@ -337,7 +313,6 @@ class createTemplate2(QgsProcessingAlgorithm):
                 return(pontos_reordenados)
 
         def processAlgorithm(self, parameters, context, feedback):
-                self._feedback = feedback
 
                 vertice = self.parameterAsSource(
                         parameters,
@@ -377,8 +352,14 @@ class createTemplate2(QgsProcessingAlgorithm):
                 )
 
                 ver_z = self.parameterAsBool(
+                        parameters,
+                        self.VER_Z,
+                        context
+                )
+
+                abrir = self.parameterAsBool(
                    parameters,
-                   self.VER_Z,
+                   self.ABRIR,
                    context
                 )
 
@@ -390,6 +371,7 @@ class createTemplate2(QgsProcessingAlgorithm):
                 if not output_path:
                         raise QgsProcessingException('Caminho de saída inválido!')
 
+
                 # Validações
                 self.vld_0(vertice, limite, parcela)
                 self.vld_1(vertice)
@@ -399,40 +381,8 @@ class createTemplate2(QgsProcessingAlgorithm):
                         # Verificar altitude Z não preenchida
                         self.vld_z (vertice)
 
-                # Detectando o sistema operacional
-                system_os = platform.system()
-
-        # Definição de caminhos para LibreOffice
-                if system_os == "Windows":
-                        libreoffice_path = Path("C:/Program Files/LibreOffice/program/soffice.exe")
-                elif system_os == "Linux":
-                        libreoffice_path = Path("/usr/bin/soffice")
-                elif system_os == "Darwin":  # macOS
-                        libreoffice_path = Path("/Applications/LibreOffice.app/Contents/MacOS/soffice")
-                else:
-                        raise OSError("Sistema operacional não suportado")
-
-        # Definição de caminho para macros no LibreOffice
-                if system_os == "Windows":
-                        path_macro = Path.home() / "AppData/Roaming/LibreOffice/4/user/Scripts/python"
-                        src_macro = Path.home() / "AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/macro.py"
-                        path_ods = Path.home() / "AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/sigef_planilha_modelo_1.4_rc5.ods"
-                elif system_os == "Darwin":
-                        path_macro = Path.home() / "Library/Application Support/LibreOffice/4/user/Scripts/python"
-                        src_macro = Path.home() / "Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/macro.py"
-                        path_ods = Path.home() / "Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/sigef_planilha_modelo_1.4_rc5.ods"
-                else:
-                        path_macro = Path.home() / "Library/Application Support/LibreOffice/4/user/Scripts/python"
-                        src_macro = Path.home() / "Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/macro.py"
-                        path_ods = Path.home() / "Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/GeoINCRA/algorithms/shp/sigef_planilha_modelo_1.4_rc5.ods"
-
-        # Criando diretório, se não existir
-                path_macro.mkdir(parents=True, exist_ok=True)
-
-        # Copiando macro do QGIS para LibreOffice
-                dst_macro = path_macro / 'qgis_macro.py'
-                shutil.copy(src_macro, dst_macro)
-
+                # Preencher cabeçalho
+                arq =  open(output_path,'w')
 
                 # map
                 nat_ser = {1:'Particular', 2:'Contrato com Administração Pública'}
@@ -442,20 +392,18 @@ class createTemplate2(QgsProcessingAlgorithm):
 
                 feature = next(parcela.getFeatures())
 
-                with open(os.path.join(path_macro,'qgis_macro.py'),'r') as arq:
-                        data = arq.read()
-                        data = data.replace("Natureza do serviço", nat_ser[feature['nat_serv']] if feature['nat_serv'] in nat_ser else '')
-                        data = data.replace("Tipo de pessoa", pessoa[feature['pessoa']] if feature['pessoa'] in pessoa else '')
-                        data = data.replace("Nome",str(feature['nome']).replace('NULL', '').replace('\n','').replace('"',''))
-                        data = data.replace("Denominação",str(feature['denominacao']).replace('NULL', '').replace('\n','').replace('"',''))
-                        data = data.replace("Situação", situacao[feature['situacao']] if feature['situacao'] in situacao else '')
-                        data = data.replace("Natureza da area", natureza[feature['natureza']] if feature['natureza'] in natureza else '')
-                        data = data.replace("Codigo do Imovel", str(feature['sncr']).replace('NULL', '').replace('\n','').replace('"',''))
-                        data = data.replace("Codigo do cartorio", str(feature['cod_cartorio']).replace('NULL', '').replace('\n','').replace('"',''))
-                        data = data.replace("Matricula",str(feature['matricula']).replace('NULL', '').replace('\n','').replace('"',''))
-                        municipio = str(feature['municipio']).replace('NULL', '').replace('\n','') +'-'+ str(feature['uf']).replace('NULL', '').replace('\n','').replace('"','')
-                        data = data.replace("Municipio", municipio)
-
+                arq.write('Natureza do Serviço: ' + (nat_ser[feature['nat_serv']] if feature['nat_serv'] in nat_ser else '')  + '\n')
+                arq.write('Tipo Pessoa: ' + (pessoa[feature['pessoa']] if feature['pessoa'] in pessoa else '') + '\n')
+                arq.write('Nome: ' + str(feature['nome']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('CPF: ' + str(feature['cpf_cnpj']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('Denominação: ' + str(feature['denominacao']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('Situação: ' + (situacao[feature['situacao']] if feature['situacao'] in situacao else '') + '\n')
+                arq.write('Natureza da área: ' + (natureza[feature['natureza']] if feature['natureza'] in natureza else '') + '\n')
+                arq.write('Código do Imóvel (SNCR/INCRA): ' + str(feature['sncr']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('Código do cartório (CNS): ' + str(feature['cod_cartorio']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('Matricula: ' + str(feature['matricula']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('Município: ' + str(feature['municipio']).replace('NULL', '').replace('\n','') + '\n')
+                arq.write('UF: ' + str(feature['uf']).replace('\n',''))
 
 
                 geom = feature.geometry()
@@ -468,44 +416,25 @@ class createTemplate2(QgsProcessingAlgorithm):
                         if reorder:
                                 mapping[i + 1] = reorder
 
-                data = self.createSheets(mapping, data)
 
                 for n, feat in enumerate(mapping[0]):
-                        data = self.setInf (n,vertice, limite, data, feat, dec_coord, dec_prec,table_prefix="table_1")
+                        prefix = f'\n\nperimetro_1_{n+1}\nParcela número:{n+1:03d}\nLado: Externo\n\n'
+                        arq = self.setInf (n,vertice, limite, arq, feat, dec_coord, dec_prec, prefix)
 
                 k=0
                 for prm ,features in list(mapping.items())[1:]:
                         for feat in features:
                                 k+=1
-                                data = self.setInf (k,vertice, limite, data, feat, dec_coord, dec_prec,table_prefix="table")
+                                prefix = f'\n\nperimetro_{prm+1}\nParcela número:{k:03d}\nLado: Interno (área encravada)\n\n'
+                                arq = self.setInf (k,vertice, limite, arq, feat, dec_coord, dec_prec, prefix)
 
-                data = data.replace('output_path', output_path)
+                arq.close()
 
-                with open(os.path.join(path_macro,'qgis_macro.py'),'w') as arq:
-                        arq.write(data)
+                if abrir:
+                        try:
+                                QDesktopServices.openUrl(QUrl.fromLocalFile(output_path))
+                        except Exception:
+                                feedback.pushInfo('Abra o arquivo de saída na pasta {}'.format(output_path))
 
-                # O executavel e os argumentos sao enviados separadamente, sem shell.
-                try:
-                        if not libreoffice_path.is_absolute() or not libreoffice_path.is_file():
-                                raise QgsProcessingException("Executável do LibreOffice não encontrado: " + str(libreoffice_path))
-                        if not path_ods.is_file():
-                                raise QgsProcessingException("Modelo ODS não encontrado: " + str(path_ods))
-                        process = QProcess()
-                        process.start(str(libreoffice_path), [
-                                "--invisible", str(path_ods.resolve()),
-                                "vnd.sun.star.script:qgis_macro.py$create_table?language=Python&location=user"
-                        ])
-                        if not process.waitForStarted(30000):
-                                raise QgsProcessingException("Não foi possível iniciar o LibreOffice: " + process.errorString())
-                        if not process.waitForFinished(300000):
-                                process.kill()
-                                process.waitForFinished(5000)
-                                raise QgsProcessingException("O LibreOffice não concluiu a execução em cinco minutos.")
-                        if process.exitStatus() != QProcess.ExitStatus.NormalExit or process.exitCode() != 0:
-                                raise QgsProcessingException("Falha na execução do LibreOffice: " +
-                                        bytes(process.readAllStandardError()).decode('utf-8', errors='replace'))
-                finally:
-                        if dst_macro.exists():
-                                dst_macro.unlink()
 
                 return {self.OUTPUT: output_path}

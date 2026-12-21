@@ -26,6 +26,7 @@ __author__ = 'Tiago Prudencio e Leandro França'
 __date__ = '2024-08-10'
 __copyright__ = '(C) 2024 by Tiago Prudencio e Leandro França'
 
+from ...auxiliares.caminhos import RAIZ
 from qgis.PyQt.QtCore import QCoreApplication, QMetaType
 from qgis.core import (
     Qgis,
@@ -65,7 +66,7 @@ import zipfile
 import os
 
 
-class LayersFromSheet(QgsProcessingAlgorithm):
+class ImportarPlanilhaOds(QgsProcessingAlgorithm):
 
     ODS = 'ODS'
     VERTICE = 'VERTICE'
@@ -76,7 +77,7 @@ class LayersFromSheet(QgsProcessingAlgorithm):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return LayersFromSheet()
+        return ImportarPlanilhaOds()
 
     def name(self):
         return 'LayersFromSheet'.lower()
@@ -91,7 +92,7 @@ class LayersFromSheet(QgsProcessingAlgorithm):
         return 'importacao_camadas_qgis'
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/geoincra_pb.png'))
+        return QIcon(os.path.join(str(RAIZ), 'images/geoincra_pb.png'))
     
     def tags(self):
         return 'GeoOne,GeoRural,INCRA,Sigef,memorial,ODS,planilha,conversão,tranformar,descritivo,documento,cartório,matrícula,regularização,fundiária,layer,geopackage'.split(',')
@@ -101,7 +102,7 @@ class LayersFromSheet(QgsProcessingAlgorithm):
 
         footer = '''<div>
                       <div align="center">
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/INCRA_GeoOne.jpg') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(str(RAIZ), 'images/INCRA_GeoOne.jpg') +'''"></a>
                       </div>
                       <div align="right">
                       <p align="right">
@@ -110,7 +111,7 @@ class LayersFromSheet(QgsProcessingAlgorithm):
                       <p align="right">
                       <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=4081"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
                       </p>
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''"></a>
                       <p><i>"Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!"</i></p>
                       </div>
                     </div>'''
@@ -158,7 +159,7 @@ class LayersFromSheet(QgsProcessingAlgorithm):
         if arquivo_ods is None:
             raise QgsProcessingException(self.invalidSourceError(parameters, self.ODS))
         
-        from ..dependencies import ensure_defusedxml
+        from ...auxiliares.dependencias import ensure_defusedxml
         if not ensure_defusedxml(feedback):
             raise QgsProcessingException(
                 self.tr('Could not install or load defusedxml.')

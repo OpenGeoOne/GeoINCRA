@@ -26,6 +26,7 @@ __author__ = 'Tiago Prudencio e Leandro França'
 __date__ = '2025-05-29'
 __copyright__ = '(C) 2025 by Tiago Prudencio e Leandro França'
 
+from ...auxiliares.caminhos import RAIZ
 from qgis.PyQt.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingException,
                        QgsProcessingAlgorithm,
@@ -36,11 +37,11 @@ from qgis.core import (QgsProcessingException,
                        QgsProcessingParameterNumber)
 
 from qgis.PyQt.QtGui import QIcon
-from .Funcs import LerPDF, str2HTML
+from ...auxiliares.memorial_pdf import LerPDF, str2HTML
 import os
 from datetime import datetime
 
-class ConversorMemorial(QgsProcessingAlgorithm):
+class ConverterMemorialCartorio(QgsProcessingAlgorithm):
 
     PDF = 'PDF'
     PERIMETRO = 'PERIMETRO'
@@ -54,7 +55,7 @@ class ConversorMemorial(QgsProcessingAlgorithm):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return ConversorMemorial()
+        return ConverterMemorialCartorio()
 
     def name(self):
         return 'ConversorMemorial'.lower()
@@ -69,7 +70,7 @@ class ConversorMemorial(QgsProcessingAlgorithm):
         return 'conversao_integracao'
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/geoincra_pb.png'))
+        return QIcon(os.path.join(str(RAIZ), 'images/geoincra_pb.png'))
     
     def tags(self):
         return 'GeoOne,GeoRural,INCRA,Sigef,memorial,pdf,conversão,tranformar,textual,tabular,descritivo,documento,cartório,matrícula,regularização,fundiária'.split(',')
@@ -81,7 +82,7 @@ class ConversorMemorial(QgsProcessingAlgorithm):
 
         footer = '''<div>
                       <div align="center">
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/INCRA_GeoOne.jpg') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(str(RAIZ), 'images/INCRA_GeoOne.jpg') +'''"></a>
                       </div>
                       <div align="right">
                       <p align="right">
@@ -90,7 +91,7 @@ class ConversorMemorial(QgsProcessingAlgorithm):
                       <p align="right">
                       <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=5814"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
                       </p>
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''"></a>
                       <p><i>"Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!"</i></p>
                       </div>
                     </div>'''
@@ -334,7 +335,7 @@ p {
 
 <div class="logo">
     <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/">
-        <img height="70" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''">
+        <img height="70" src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''">
     </a><br>
     <em>'''+ str2HTML('Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!') + '''</em>
 </div>

@@ -26,25 +26,25 @@ __author__ = 'Tiago Prudencio e Leandro França'
 __date__ = '2022-02-13'
 __copyright__ = '(C) 2022 by Tiago Prudencio e Leandro França'
 
+from ...auxiliares.caminhos import RAIZ
 from qgis.PyQt.QtCore import QCoreApplication
-from qgis.core import (Qgis, QgsProcessing,
+from qgis.core import (Qgis,
                        QgsProcessingParameterField,
                        QgsProcessingParameterBoolean,
-                       QgsWkbTypes,
                        QgsProcessingException,
                        QgsCoordinateReferenceSystem,
                        QgsCoordinateTransform,
                        QgsFeature,
+                       QgsSettings,
                        QgsProject,
                        QgsProcessingAlgorithm,
                        QgsProcessingParameterFeatureSource,
                        QgsProcessingParameterVectorLayer)
-from qgis import processing
 from qgis.PyQt.QtGui import QIcon
 import os
 
 
-class addFeat(QgsProcessingAlgorithm):
+class AlimentarCamadaVertice(QgsProcessingAlgorithm):
 
     INPUT = 'INPUT'
     OUTPUT = 'OUTPUT'
@@ -53,7 +53,7 @@ class addFeat(QgsProcessingAlgorithm):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return addFeat()
+        return AlimentarCamadaVertice()
 
     def name(self):
         return 'addFeat'
@@ -68,7 +68,7 @@ class addFeat(QgsProcessingAlgorithm):
         return 'fluxo_processamento'
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/geoincra_pb.png'))
+        return QIcon(os.path.join(str(RAIZ), 'images/geoincra_pb.png'))
     
     def tags(self):
         return 'GeoOne,GeoRural,INCRA,Sigef,alimentar,carregar,load,importar,vertice,colar,copiar,pontos,planilha,coordenadas,GNSS,RTK'.split(',')
@@ -78,7 +78,7 @@ class addFeat(QgsProcessingAlgorithm):
 
         footer = '''<div>
                       <div align="center">
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/INCRA_GeoOne.jpg') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(str(RAIZ), 'images/INCRA_GeoOne.jpg') +'''"></a>
                       </div>
                       <div align="right">
                       <p align="right">
@@ -87,7 +87,7 @@ class addFeat(QgsProcessingAlgorithm):
                       <p align="right">
                       <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=2230"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
                       </p>
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''"></a>
                       <p><i>"Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!"</i></p>
                       </div>
                     </div>'''
@@ -192,11 +192,13 @@ class addFeat(QgsProcessingAlgorithm):
             )
         )
 
+        minhas_config = QgsSettings()
+        geoincra_arredondar = minhas_config.value("GeoINCRA/geoincra_arredondar", False)
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.ARREDONDAR,
                 self.tr('Arredondar casas decimais das coordenadas.'),
-                defaultValue = True
+                defaultValue = geoincra_arredondar
             )
         )
 
@@ -237,6 +239,7 @@ class addFeat(QgsProcessingAlgorithm):
             qrcode = qrcode[0]
         ver_z = self.parameterAsBool(parameters, self.VER_Z, context)
         arredondar = self.parameterAsBool(parameters, self.ARREDONDAR, context)
+        QgsSettings().setValue("GeoINCRA/geoincra_arredondar", arredondar)
 
         source_out = self.parameterAsVectorLayer(
             parameters,

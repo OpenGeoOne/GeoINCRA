@@ -26,6 +26,7 @@ __author__ = 'Tiago Prudencio e Leandro França'
 __date__ = '2025-01-09'
 __copyright__ = '(C) 2025 by Tiago Prudencio e Leandro França'
 
+from ...auxiliares.caminhos import RAIZ
 from qgis.PyQt.QtCore import QCoreApplication, QMetaType
 from qgis.core import (
     Qgis,
@@ -60,11 +61,11 @@ from qgis.core import (
     QgsVectorLayerSimpleLabeling
 )
 from qgis.PyQt.QtGui import QIcon, QFont, QColor
-from .Funcs import LerPDF
+from ...auxiliares.memorial_pdf import LerPDF
 from datetime import datetime
 import os
 
-class LayersFromPDF(QgsProcessingAlgorithm):
+class ImportarMemorialPdf(QgsProcessingAlgorithm):
 
     PDF = 'PDF'
     VERTICE = 'VERTICE'
@@ -75,7 +76,7 @@ class LayersFromPDF(QgsProcessingAlgorithm):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return LayersFromPDF()
+        return ImportarMemorialPdf()
 
     def name(self):
         return 'LayersFromPDF'.lower()
@@ -90,7 +91,7 @@ class LayersFromPDF(QgsProcessingAlgorithm):
         return 'importacao_camadas_qgis'
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/geoincra_pb.png'))
+        return QIcon(os.path.join(str(RAIZ), 'images/geoincra_pb.png'))
     
     def tags(self):
         return 'GeoOne,GeoRural,INCRA,Sigef,memorial,pdf,conversão,tranformar,descritivo,documento,cartório,matrícula,regularização,fundiária,layer,geopackage'.split(',')
@@ -101,7 +102,7 @@ class LayersFromPDF(QgsProcessingAlgorithm):
 
         footer = '''<div>
                       <div align="center">
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/INCRA_GeoOne.jpg') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/pvgeoincra/"><img title="Inscreva-se no curso de GeoINCRA" style="width: 100%; height: auto;" src="'''+ os.path.join(str(RAIZ), 'images/INCRA_GeoOne.jpg') +'''"></a>
                       </div>
                       <div align="right">
                       <p align="right">
@@ -110,7 +111,7 @@ class LayersFromPDF(QgsProcessingAlgorithm):
                       <p align="right">
                       <a href="https://portal.geoone.com.br/m/lessons/geoincra?classId=5820"><span style="font-weight: bold;">Acesse a aula sobre esta ferramenta no curso de GeoINCRA no GeoOne</span></a>
                       </p>
-                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(os.path.dirname(os.path.dirname(__file__)), 'images/GeoOne.png') +'''"></a>
+                      <a target="_blank" rel="noopener noreferrer" href="https://geoone.com.br/"><img title="GeoOne" width="280"  src="'''+ os.path.join(str(RAIZ), 'images/GeoOne.png') +'''"></a>
                       <p><i>"Mapeamento automatizado, fácil e direto ao ponto é na GeoOne!"</i></p>
                       </div>
                     </div>'''

@@ -34,7 +34,7 @@ from qgis.core import (
     QgsProject
 )
 from qgis.utils import qgsfunction
-from .Funcs import areaSGL, perimetroSGL
+from .auxiliares.geodesia import areaSGL, perimetroSGL
 
 
 @qgsfunction(args='auto', group='GeoINCRA')

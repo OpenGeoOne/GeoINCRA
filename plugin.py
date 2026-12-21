@@ -26,20 +26,12 @@ __author__ = 'Tiago Prudencio e Leandro França'
 __date__ = '2022-02-13'
 __copyright__ = '(C) 2022 by Tiago Prudencio e Leandro França'
 
-import os
-import sys
-import inspect
 
 from qgis.core import (QgsApplication,
                        QgsExpression)
-from .GeoINCRA_provider import GeoINCRAProvider
+from .provider import GeoINCRAProvider
 
-cmd_folder = os.path.split(inspect.getfile(inspect.currentframe()))[0]
-
-if cmd_folder not in sys.path:
-    sys.path.insert(0, cmd_folder)
-
-from .algorithms.expressions import areaINCRA, areaINCRA2, perimetroINCRA, perimetroINCRA2
+from .expressoes import areaINCRA, areaINCRA2, perimetroINCRA, perimetroINCRA2
 exprs = (areaINCRA, areaINCRA2, perimetroINCRA, perimetroINCRA2)
 
 

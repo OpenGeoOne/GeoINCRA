@@ -29,11 +29,11 @@ __copyright__ = '(C) 2022 by Tiago Prudencio e Leandro França'
 
 # noinspection PyPep8Naming
 def classFactory(iface):  # pylint: disable=invalid-name
-    """Load GeoRural class from file GeoRural.
+    """Inicializa o GeoINCRA no QGIS.
 
     :param iface: A QGIS interface instance.
     :type iface: QgsInterface
     """
     #
-    from .GeoINCRA import GeoINCRAPlugin
+    from .plugin import GeoINCRAPlugin
     return GeoINCRAPlugin()

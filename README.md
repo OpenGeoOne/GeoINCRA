@@ -1,1278 +1,179 @@
-<!-- PROJECT LOGO -->
 <p align="center">
-    <img src="https://github.com/OpenGeoOne/GeoINCRA/blob/main/images/geoincra_logo.png" alt="Logo" width="90" height="75">
-  <h3 align="center">GeoINCRA</h3>
-  <p align="center">
-    <b><i>Plugin do QGIS para o georreferenciamento de imóveis rurais conforme normas técnicas do Instituto Nacional de Colonização e Reforma Agrária (INCRA).</i><b>
-    <br />
-  </p>
+  <img src="images/geoincra_logo.png" alt="Logotipo do GeoINCRA" width="90">
 </p>
 
-<!-- TABLE OF CONTENTS -->
-<details open="open">
-  <summary>Conteúdo</summary>
-  <ol>
-      <li>
-      <a href="#ferramentas-do-plugin">Ferramentas do Plugin</a>
-      <ul>
-        <li><a href="#consultar-base-do-incra">Consultar base do INCRA</a></li>
-      </ul>
-      <ul>
-        <li><a href="#csv-do-incra-para-camada-pointz">CSV do INCRA para camada PointZ</a></li>
-      </ul>
-      <ul>
-        <li><a href="#alimentar-camada-vértice">Alimentar camada vértice</a></li>
-      </ul>
-      <ul>
-        <li><a href="#baixar-planilha-ods-do-sigef">Baixar planilha ODS do SIGEF</a></li>
-      </ul>
-      <ul>
-        <li><a href="#gerar-txt-para-planilha-ods">Gerar TXT para Planilha ODS</a></li>
-      </ul>
-      </li>
-      <li>
-      <a href="#banco-de-dados-georural">Banco de Dados GeoRural</a>
-      <ul>
-        <li><a href="#classe-vértice">Classe Vértice</a></li>
-      </ul>
-      <ul>
-        <li><a href="#classe-limite">Classe Limite</a></li>
-      </ul>
-      <ul>
-        <li><a href="#classe-parcela">Classe Parcela</a></li>
-      </ul>
-    <li>
-      <a href="#como-contribuir-aprendendo-mais">Como contribuir aprendendo mais</a>
-    </li>
-    <li>
-      <a href="#colaboradores">Colaboradores</a>
-    </li>
-    <li>
-      <a href="#autores">Autores</a>
-    </li>
-  </ol>
-</details>
+# GeoINCRA
 
+GeoINCRA is a QGIS plugin built for rural land surveying and georeferencing in Brazil. It helps surveyors access INCRA data, prepare SIGEF spreadsheets and work with Brazilian cadastral records.
 
-## Ferramentas do Plugin
+O **GeoINCRA** reúne 14 ferramentas para o georreferenciamento de imóveis rurais no QGIS. Você pode consultar parcelas, organizar vértices e limites, preparar a planilha do Sistema de Gestão Fundiária (SIGEF) e transformar memoriais descritivos em camadas ou documentos HTML.
 
+[Primeiros passos](#primeiros-passos) · [Fontes dos dados](#fontes-dos-dados) · [Ferramentas](#ferramentas) · [Expressões](#expressões) · [GeoRural](#banco-de-dados-georural) · [Vídeos](#vídeos) · [Curso](#curso-geoincra-no-qgis)
 
-### Consultar base do INCRA
-Conecta a base de dados do INCRA e carrega camada de imóveis a partir de um retângulo selecionado pelo usuário. Também é possível baixar dados dos imóveis certificados nos formatos CSV e SHP, obtendo-se mais informações complementares.
-<div align="center">
-    
-https://user-images.githubusercontent.com/88212377/161190002-e3f211bd-a337-4f4a-9632-25ff67b07eb1.mp4
-    
-</div>
+## Primeiros passos
 
-### CSV do INCRA para camada PointZ
-Esta ferramenta transforma um arquivo CSV de vértices do INCRA em uma camada do tipo PointZ.
-<div align="center">
-    
-https://user-images.githubusercontent.com/88212377/161395789-9c55d2d3-3e60-4a2e-92b9-a16a204a87c5.mp4
-    
-</div>
+1. No QGIS, abra **Complementos → Gerenciar e Instalar Complementos**, pesquise **GeoINCRA** e instale o complemento. A versão publicada está no [repositório oficial do QGIS](https://plugins.qgis.org/plugins/GeoINCRA/).
+2. Abra **Processamento → Caixa de Ferramentas** e procure **Consultar base do INCRA**.
+3. Desenhe um retângulo sobre a área de interesse e selecione **SIGEF**. Para usar a cópia da GeoOne, marque **Consultar backup da GeoOne**.
+4. Clique em **Executar**. A consulta retorna as geometrias completas que intersectam o retângulo. No painel de camadas, expanda a legenda para controlar a visibilidade das categorias.
 
-### Alimentar camada vértice
-Esta ferramenta carrega as feições selecionadas de uma camada de pontos para dentro da camada vértices do banco de dados GeoRural.
-<div align="center">
-    
-https://user-images.githubusercontent.com/88212377/161395699-088309e5-d25b-4745-926e-0edddc37b091.mp4
-    
-</div>
+Este guia descreve a **versão 2.1.0** do código neste repositório, com compatibilidade declarada para QGIS 3.40 a 4.x. A versão disponível no gerenciador de complementos pode ser anterior.
 
-### Baixar planilha ODS do SIGEF
-Gera uma planilha ODS vazia para preenchimento com os dados gerados no TXT.
-<div align="center">
-    
-https://user-images.githubusercontent.com/88212377/161395839-00643672-4ff0-4336-aba4-6edcd1459612.mp4
-    
-</div>
+## Fontes dos dados
 
-### Gerar TXT para Planilha ODS
-Cria um arquivo de Texto (TXT) com todas os dados necessários para preencher a planilha ODS do SIGEF.
-<div align="center">
-    
-https://user-images.githubusercontent.com/88212377/161395898-a09d962e-33a8-4da9-a3b2-c9f06eb5b403.mp4
-    
-</div>
+Em **Consultar base do INCRA**, a opção **Consultar backup da GeoOne** vem desmarcada. Assim, a ferramenta tenta consultar o serviço de origem. Marque a opção para usar os arquivos do [backup da GeoOne no Hugging Face](https://huggingface.co/datasets/GeoOne/incra-brasil).
 
+| Camada | Consulta direta | O que aparece no mapa |
+|---|---|---|
+| SIGEF | Geoportal do INCRA | Uma camada com todas as naturezas e situações por padrão. O grupo de cada parcela é definido pelos atributos `natureza` e `status`. |
+| SNCI | Acervo Fundiário | Uma camada com imóveis particulares e públicos. O campo `natureza` identifica a classificação da base de origem. |
+| Assentamentos e territórios quilombolas | Acervo Fundiário | Uma camada por consulta, conforme a opção escolhida. |
+| Faixa de domínio do DNIT | Indisponível nesta ferramenta | Selecione o backup da GeoOne para consultar as faixas de domínio. |
 
+**SIGEF.** Em **Parâmetros avançados**, selecione as naturezas e os status desejados. Por exemplo, para consultar somente imóveis particulares registrados, escolha **Particular** e **Registrada**. Quando houver um identificador compatível, o campo `base_INCRA` oferece links para a parcela, os vértices em CSV e os limites em Shapefile.
 
-## Banco de Dados GeoRural
-Este modelo de dados pode ser implementado em banco de dados GeoPackage, PostGIS, ou atém mesmo no formato Shapefile, embora este último seja desaconselhado, por estar entrando em desuso.
-O GeoRural é um modelo extremamente simples, de fácil entendimento e utilização. Ele consiste nas camadas: “vertice”, “limite” e “parcela”, contando também com camadas auxiliares para armazenar o histórico dos georreferenciamentos executados anteriormente, facilitando consultas e geração de relatórios.
+**Simbologia.** No SNCI, os contornos são tracejados e as hachuras indicam imóveis públicos. No SIGEF, as hachuras identificam as naturezas **Gleba Pública** e **Floresta Pública**. A legenda não comprova o domínio jurídico do imóvel.
 
+**Data e volume do backup.** A data no nome da camada e no log indica quando a GeoOne gerou a cópia. A data de atualização na fonte pode ser diferente. A ferramenta seleciona arquivos FlatGeobuf pela extensão, verifica a integridade com SHA-256 e reutiliza os arquivos em cache. Para o SIGEF, a grade tem células de 0,5° × 0,5°. Os filtros de atributos restringem a saída, mas não diminuem os arquivos necessários para cobrir a mesma área. Se a consulta ultrapassar 300 arquivos ou 512 MiB, reduza o retângulo.
+
+**Consulta por estado.** Na primeira consulta direta ao Acervo Fundiário, o plugin baixa os [limites das UFs](https://huggingface.co/datasets/GeoOne/incra-brasil/blob/main/layers/BR_UF_2020.fgb) da GeoOne (6,87 MiB). O arquivo fica em cache. A consulta aos imóveis continua dependendo da disponibilidade do serviço do INCRA.
+
+## Ferramentas
+
+### 1. Consultas a bases de referência
+
+| Ferramenta | Para que serve |
+|---|---|
+| Consultar base do INCRA | Obter as parcelas e as demais camadas descritas em [Fontes dos dados](#fontes-dos-dados). |
+| Camadas de interesse | Consultar dados complementares do IBGE, ICMBio e DNIT, como municípios, estações geodésicas, áreas de conservação e faixas de domínio. |
+
+### 2. Fluxo de processamento
+
+| Ferramenta | Para que serve |
+|---|---|
+| Alimentar camada vértice | Copiar pontos para a camada de vértices do GeoRural, associando campos de código, método e precisão. |
+| CSV do INCRA para camada PointZ | Converter pontos em WKT para uma camada com altitude Z. |
+| Preencher código do vértice | Gerar códigos a partir do credenciado, do tipo de vértice e da sequência. |
+| Dividir parcela por estrada | Separar a área do imóvel pela faixa de domínio da estrada e criar os vértices de interseção. |
+| Interpolar vértice V | Estimar a altitude e as precisões dos vértices virtuais a partir de vértices próximos. |
+
+### 3. Preenchimento da planilha ODS
+
+| Ferramenta | Para que serve |
+|---|---|
+| Baixar planilha ODS do SIGEF | Salvar uma cópia em branco do modelo incluído no plugin. |
+| Gerar TXT para Planilha ODS | Preparar os dados do perímetro em texto para preencher a planilha. |
+| GeoRural para Planilha ODS | Preencher o modelo a partir das camadas de vértices, limites e parcela usando o LibreOffice Calc. |
+
+Para gerar o TXT ou preencher a ODS, informe uma única parcela e confira se os pontos dos limites e do polígono têm correspondentes na camada de vértices. O preenchimento automático depende do LibreOffice e do suporte a macros Python. Se a automação não concluir, use a ferramenta de geração de TXT para preencher o modelo manualmente.
+
+### 4. Importação como camadas no QGIS
+
+| Ferramenta | Para que serve |
+|---|---|
+| Importar planilha ODS (.ods) | Ler a planilha do SIGEF e criar as camadas de vértices, limites e parcelas. |
+| Memorial do SIGEF para Camadas (.pdf) | Extrair as coordenadas e confrontações de um memorial do SIGEF com texto selecionável. |
+
+### 5. Conversão e integração
+
+| Ferramenta | Para que serve |
+|---|---|
+| Conversor de Memorial do SIGEF para Cartórios | Gerar versões textual e tabular do memorial em HTML. |
+| GeoRural para TopoGeo (plantas topográficas) | Transferir pontos, linhas e polígonos para as camadas correspondentes do TopoGeo. |
+
+## Expressões
+
+Na Calculadora de Campo, procure o grupo **GeoINCRA**. As funções calculam área e perímetro no Sistema Geodésico Local (SGL).
+
+| Medida | Feição atual | Geometria e sistema de referência explícitos |
+|---|---|---|
+| Área | `$areaINCRA` | `areaINCRA($geometry, 'EPSG:4674')` |
+| Perímetro | `$perimetroINCRA` | `perimetroINCRA($geometry, 'EPSG:4674')` |
+
+Nos exemplos da última coluna, substitua `EPSG:4674` pelo sistema de referência da geometria de entrada.
+
+## Banco de dados GeoRural
+
+O GeoRural organiza o levantamento em três camadas relacionadas. Você pode implementar o modelo em GeoPackage ou PostGIS. Para guardar levantamentos anteriores, use as camadas auxiliares `hist_vertice`, `hist_limite` e `hist_parcela`.
 
 ### Classe Vértice
-É todo ponto onde a linha limítrofe do imóvel muda de direção ou onde existe interseção desta linha com qualquer outra linha limítrofe de imóveis contíguos ou servidões de passagem (INCRA, 2010).
-<div align="center">
-<p class="MsoNormal" style="text-align: center;"
- align="center">Tabela 1: Atributos
-da camada v&eacute;rtice<o:p></o:p></p>
-<div align="center">
-<table class="MsoNormalTable" style="" border="0"
- cellpadding="0">
-  <tbody>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;"><b>Item</b>&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Nome&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Tipo&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Dom&iacute;nio</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">1</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">sigma_x&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">REAL&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">2</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">sigma_y&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">REAL&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">3</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">sigma_z&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">REAL&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">4</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">indice&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">INT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">5</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">metodo_pos&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(4)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">PG1,
-PG2, PG3, PG4, PG5, PG6, PG7, PG8, PG9, PT1, PT2, PT3, PT4, PT5, PT6,
-PT7, PT8, PA1, PA2, PS1, PS2, PS3, PS4</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">6</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">tipo_verti&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(4)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">M,
-P, V</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">7</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">vertice&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(12)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">8</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">qrcode&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(40)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-  </tbody>
-</table>
-</div>
-<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
-</div>
+
+A camada `vertice` armazena os pontos que definem o perímetro do imóvel, com seus códigos, métodos de posicionamento e precisões.
+
+| Campo | Tipo | Domínio ou valores |
+|---|---|---|
+| `sigma_x` | `REAL` | — |
+| `sigma_y` | `REAL` | — |
+| `sigma_z` | `REAL` | — |
+| `indice` | `INT` | — |
+| `metodo_pos` | `TEXT(4)` | PG1 a PG9, PT1 a PT9, PA1 a PA3, PS1 a PS4, PB1 e PB2 |
+| `tipo_verti` | `TEXT(4)` | M, P, V |
+| `vertice` | `TEXT(12)` | — |
+| `qrcode` | `TEXT(40)` | — |
 
 ### Classe Limite
-Os limites são linhas que definem as confrontações, seja pelo tipo de confrontação ou pelo próprio confrontante.
-<div align="center">
-<p class="MsoNormal" style="text-align: center;"
- align="center">Tabela 2: Atributos
-da camada limite<o:p></o:p></p>
-<div align="center">
-<table class="MsoNormalTable" style="" border="0"
- cellpadding="0">
-  <tbody>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Item</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Nome&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Tipo&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Dom&iacute;nio&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">1</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">tipo&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(4)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">LA1,
-LA2, LA3, LA4, LA5, LA6, LA7, LN1, LN2, LN3, LN4, LN5, LN6</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">2</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">confrontan&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(254)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">3</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">cns&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(200)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">4</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">matricula&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(100)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">5</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">qrcode&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(40)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-  </tbody>
-</table>
-</div>
-<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
-</div>
+
+A camada `limite` representa os trechos que separam a parcela das áreas vizinhas e identifica os confrontantes.
+
+| Campo | Tipo | Domínio ou valores |
+|---|---|---|
+| `tipo` | `TEXT(4)` | LA1, LA2, LA3, LA4, LA5, LA6, LA7, LN1, LN2, LN3, LN4, LN5, LN6 |
+| `confrontan` | `TEXT(254)` | — |
+| `cns` | `TEXT(200)` | — |
+| `matricula` | `TEXT(100)` | — |
+| `qrcode` | `TEXT(40)` | — |
 
 ### Classe Parcela
-Representação planimétrica do imóvel levantado através de uma geometria do tipo polígono.
-<div align="center">
-<p class="MsoNormal" style="text-align: center;"
- align="center">Tabela 3: Atributos
-da camada parcela<o:p></o:p></p>
-<div align="center">
-<table class="MsoNormalTable" style="" border="0"
- cellpadding="0">
-  <tbody>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Item&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Nome&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Tipo&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: rgb(221, 221, 221) none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><b><span
- style="background: rgb(221, 221, 221) none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Dom&iacute;nio&nbsp;</span></b><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">1</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">nome&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(254)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">2</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">nat_serv&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">INT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">1
-&ndash; Particular</span><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">2
-&ndash; Contrato com Adm P&uacute;blica</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">3</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">pessoa&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">INT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">1
-&ndash; F&iacute;sica</span><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">2
-&ndash; Jur&iacute;dica</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">4</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">cpf_cnpj&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(20)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">5</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">denominacao&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">6</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">situacao&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">INT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="left"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-          <p>1 - Imóvel Registrado</p>
-          <p>2 - Área Titulada não Registrada</p>
-          <p>3 - Área não Titulada</p>
-          </span><span style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">7</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">natureza&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">INT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">1
-- Im&oacute;vel Registrado</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">2
-- &Aacute;rea Titulada n&atilde;o Registrada</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">3
-- &Aacute;rea n&atilde;o Titulada</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">1
-- Assentamento</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">2
-- Assentamento Parcela</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">3
-- Estrada</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">4
-- Ferrovia</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">5
-- Floresta P&uacute;blica</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">6
-- Gleba P&uacute;blica</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">7
-- Particular</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">8
-- Per&iacute;metro Urbano</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">9
-- Terra Ind&iacute;gena</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">10
-- Terreno de Marinha</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">11
-- Terreno Marginal</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">12
-- Territ&oacute;rio Quilombola</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">13
-- Unidade de Conserva&ccedil;&atilde;o</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">8</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">sncr&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(20)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">9</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">matricula&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(50)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">10</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">cod_cartorio&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(30)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">11</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">data&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">DATE&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">12</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">qrcode&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT(40)&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">-</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">13</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">municipio&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">Munic&iacute;pios
-do Brasil (IBGE)</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-    <tr style="">
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">14</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">uf&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; line-height: normal;"><span
- style="background: whitesmoke none repeat scroll 0%; font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">TEXT&nbsp;</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-      <td
- style="padding: 0cm 7.5pt; background: whitesmoke none repeat scroll 0%; -moz-background-clip: initial; -moz-background-origin: initial; -moz-background-inline-policy: initial;">
-      <p class="MsoNormal"
- style="margin-bottom: 0cm; text-align: center; line-height: normal;"
- align="center"><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif; color: black;">UFs
-(IBGE)</span><span
- style="font-size: 12pt; font-family: &quot;Times New Roman&quot;,serif;"><o:p></o:p></span></p>
-      </td>
-    </tr>
-  </tbody>
-</table>
-</div>
-<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
-</div>
-Observação: Também podem ser utilizadas as camadas “hist_vertice”, “hist_limite” e “hist_parcela” para armazenamento dos dados de georreferenciamento anteriores e, assim, manter o histórico de todos os trabalhos, possibilitando a consulta dos códigos anteriores, análises e relatórios de desempenho.
-<br>
 
-https://user-images.githubusercontent.com/88212377/161396633-24f01f9c-a15b-46c8-84db-c4a6acd49a27.mp4
+A camada `parcela` representa o polígono do imóvel e reúne os dados de identificação, registro e localização.
 
+| Campo | Tipo | Domínio ou valores |
+|---|---|---|
+| `nome` | `TEXT(254)` | — |
+| `nat_serv` | `INT` | 1 – Particular<br>2 – Contrato com Administração Pública |
+| `pessoa` | `INT` | 1 – Física<br>2 – Jurídica |
+| `cpf_cnpj` | `TEXT(20)` | — |
+| `denominacao` | `TEXT` | — |
+| `situacao` | `INT` | 1 – Imóvel Registrado<br>2 – Área Titulada não Registrada<br>3 – Área não Titulada |
+| `natureza` | `INT` | 1 – Assentamento<br>2 – Assentamento Parcela<br>3 – Estrada<br>4 – Ferrovia<br>5 – Floresta Pública<br>6 – Gleba Pública<br>7 – Particular<br>8 – Perímetro Urbano<br>9 – Terra Indígena<br>10 – Terreno de Marinha<br>11 – Terreno Marginal<br>12 – Território Quilombola<br>13 – Unidade de Conservação |
+| `sncr` | `TEXT(20)` | — |
+| `matricula` | `TEXT(50)` | — |
+| `cod_cartorio` | `TEXT(30)` | — |
+| `data` | `DATE` | — |
+| `qrcode` | `TEXT(40)` | — |
+| `municipio` | `TEXT` | Municípios do Brasil (IBGE) |
+| `uf` | `TEXT` | UFs (IBGE) |
 
+## Vídeos
 
-## Como contribuir aprendendo mais
-<div style="text-align: center;"><a
- href="https://geoone.com.br/pvgeoincra2/"><img
- style="border: 2px solid ;" alt="GeoINCRA no QGIS"
- title="CURSO NA GEOONE"
- src="https://user-images.githubusercontent.com/88212377/161396191-32d9775a-d877-4eed-b8d1-61f07caf4af8.jpg"></a>
-<br>
-</div>
-<div style="text-align: center;"><a
- style="font-weight: bold;"
- href="https://geoone.com.br/pvgeoincra2/">CLIQUE 
-    : Georreferenciamento de Imóveis Rurais com o plugin GeoINCRA no QGIS</a></div>
+As demonstrações foram gravadas em versões anteriores. Alguns nomes e opções da interface mudaram.
 
+- [Consultar a base do INCRA](https://user-images.githubusercontent.com/88212377/161190002-e3f211bd-a337-4f4a-9632-25ff67b07eb1.mp4)
+- [Converter CSV em PointZ](https://user-images.githubusercontent.com/88212377/161395789-9c55d2d3-3e60-4a2e-92b9-a16a204a87c5.mp4)
+- [Alimentar a camada de vértices](https://user-images.githubusercontent.com/88212377/161395699-088309e5-d25b-4745-926e-0edddc37b091.mp4)
+- [Baixar o modelo ODS](https://user-images.githubusercontent.com/88212377/161395839-00643672-4ff0-4336-aba4-6edcd1459612.mp4)
+- [Gerar TXT para a planilha](https://user-images.githubusercontent.com/88212377/161395898-a09d962e-33a8-4da9-a3b2-c9f06eb5b403.mp4)
+- [Conhecer o banco de dados GeoRural](https://user-images.githubusercontent.com/88212377/161396633-24f01f9c-a15b-46c8-84db-c4a6acd49a27.mp4)
+
+## Desenvolvimento e suporte
+
+Consulte o [mapa do código e das 14 ferramentas](ESTRUTURA.md) para localizar os scripts, as classes e os módulos auxiliares. Para [relatar um problema](https://github.com/OpenGeoOne/GeoINCRA/issues), informe as versões do GeoINCRA e do QGIS, o sistema operacional, os passos para reproduzir o erro e o trecho relevante do log. Remova dados pessoais e informações dos imóveis antes de compartilhar exemplos.
 
 ## Colaboradores
 
-<div style="text-align: center;">
-<tbody>
-        <tr>
-          <td><a target="_blank" rel="noopener noreferrer" href="https://georondonia.ifro.edu.br/">
-          <img title="Projeto GeoRondônia" style="border: 0px solid ; heigth: 160px; " alt="GeoRondonia"
-           src="https://georondonia.ifro.edu.br/wp-content/uploads/2022/12/LOGOTIPO-projeto-Geo-Rondonia-e1670880624369-146x90.png">
-           </a>
-          </td>
-          <td><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/abeca.pe/">
-          <img title="ABECA-PE" style="border: 0px solid ; heigth: 200px; " alt="abeca-pe"
-           src="https://user-images.githubusercontent.com/25651083/178548305-85664a78-1dcc-4fda-9a07-af450480a32d.jpg">
-           </a>
-          </td>
-          <td><a target="_blank" rel="noopener noreferrer" href="https://sites.google.com/view/labat/01">
-          <img title="DECart-UFPE" style="border: 0px solid ; heigth: 200px; " alt="labat"
-           src="https://user-images.githubusercontent.com/25651083/179381253-1805dd57-1bf7-4eb4-9608-c2fb0bd4c93b.jpg">
-           </a>
-          </td>
-            <td><a target="_blank" rel="noopener noreferrer" href="https://www.acgeoengenharia.com.br/">
-          <img title="ACGEO Engenharia" style="border: 0px solid ; heigth: 160px; " alt="acgeo"
-           src="https://user-images.githubusercontent.com/88212377/161191725-f37650ff-1fba-4cae-8145-af45f1c599d1.jpg">
-           </a>
-          </td>
-        </tr>
-      </tbody>
-</div>
-
+<a href="https://georondonia.ifro.edu.br/"><img src="https://georondonia.ifro.edu.br/wp-content/uploads/2022/12/LOGOTIPO-projeto-Geo-Rondonia-e1670880624369-146x90.png" height="65" alt="Projeto GeoRondônia"></a>
+<a href="https://www.instagram.com/abeca.pe/"><img src="https://user-images.githubusercontent.com/25651083/178548305-85664a78-1dcc-4fda-9a07-af450480a32d.jpg" height="65" alt="ABECA-PE"></a>
+<a href="https://sites.google.com/view/labat/01"><img src="https://user-images.githubusercontent.com/25651083/179381253-1805dd57-1bf7-4eb4-9608-c2fb0bd4c93b.jpg" height="65" alt="DECart-UFPE"></a>
+<a href="https://www.acgeoengenharia.com.br/"><img src="https://user-images.githubusercontent.com/88212377/161191725-f37650ff-1fba-4cae-8145-af45f1c599d1.jpg" height="65" alt="ACGEO Engenharia"></a>
 
 ## Autores
-Tiago Prudencio 
-<div style="text-align: center;"><a
- href="https://www.linkedin.com/in/tiago-prudencio-a665a7203/"><img
- style="border: 0px solid ;width: 20px" alt="GeoINCRA no QGIS"
- title="Tiago Prudencio"
- src="https://user-images.githubusercontent.com/52215653/163875911-3ff4d34b-bf67-4b2b-9d2c-8525c1c011a6.png"></a>
-<br>
 
-Leandro França
-<div style="text-align: center;"><a
- href="https://www.linkedin.com/in/leandro-fran%C3%A7a-93093714b/"><img
- style="border: 0px solid ;width: 20px" alt="GeoINCRA no QGIS"
- title="Leandro França"
- src="https://user-images.githubusercontent.com/52215653/163875911-3ff4d34b-bf67-4b2b-9d2c-8525c1c011a6.png"></a>
-<br>
+[Tiago Prudencio](https://www.linkedin.com/in/tiago-prudencio-a665a7203/) e [Leandro França](https://www.linkedin.com/in/leandro-fran%C3%A7a-93093714b/)
 
+## Curso GeoINCRA no QGIS
+
+Aprenda a organizar os dados do levantamento no GeoRural, trabalhar com vértices e limites e preparar a planilha do SIGEF no **curso GeoINCRA no QGIS**, da GeoOne.
+
+[![Curso GeoINCRA no QGIS, da GeoOne](https://user-images.githubusercontent.com/88212377/161396191-32d9775a-d877-4eed-b8d1-61f07caf4af8.jpg)](https://geoone.com.br/pvgeoincra2/)
+
+**[Conheça o curso GeoINCRA no QGIS](https://geoone.com.br/pvgeoincra2/)**
