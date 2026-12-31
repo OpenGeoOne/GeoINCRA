@@ -514,25 +514,17 @@ class ConsultarCamadasInteresse(QgsProcessingAlgorithm):
             "https://huggingface.co/api/datasets/"
             + self.HF_REPO
             + "/revision/"
-            + quote(self.HF_REVISION, safe=""),
+            + quote(self.HF_REVISION, safe="") + "?blobs=true",
             feedback,
         )
         commit = info.get("sha", "")
         if not re.fullmatch(r"[0-9a-f]{40}", commit):
             raise QgsProcessingException("Commit do dataset inválido.")
-        _, tree = self._json_url(
-            "https://huggingface.co/api/datasets/"
-            + self.HF_REPO
-            + "/tree/"
-            + commit
-            + "/layers?limit=1000",
-            feedback,
-        )
         item = next(
             (
                 f
-                for f in tree
-                if f.get("path") == relative and f.get("type") == "file"
+                for f in info.get("siblings", [])
+                if f.get("rfilename") == relative
             ),
             None,
         )
@@ -541,7 +533,7 @@ class ConsultarCamadasInteresse(QgsProcessingAlgorithm):
                 "Arquivo não encontrado no repositório: " + relative
             )
         lfs = item.get("lfs") or {}
-        expected = lfs.get("oid") or item.get("oid", "")
+        expected = lfs.get("sha256", "") if lfs else item.get("blobId", "")
         is_sha256 = bool(lfs)
         if not re.fullmatch(
             r"[0-9a-f]{%d}" % (64 if is_sha256 else 40), expected

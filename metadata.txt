@@ -3,7 +3,7 @@ name=GeoINCRA
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 description=Tools for rural parcel georeferencing, SIGEF spreadsheet workflows, land registry document conversion, and spatial queries to Brazilian land and reference datasets.
-version=2.1.0
+version=2.1.1
 author=Tiago Prudencio, Leandro França
 email=suporte@geoone.com.br
 
@@ -31,6 +31,7 @@ donation=https://www.paypal.com/ncp/payment/8V3C6PEAMQAYG
 # Prudencio, T., & França, L. (YEAR). GeoINCRA: Tools for rural parcel georeferencing and SIGEF workflows in Brazil. (Version X.X.X) [QGIS plugin]. Retrieved from https://github.com/OpenGeoOne/GeoINCRA
 
 changelog=
+  2.1.1 - Fixed HTTP 429 errors when loading GeoOne layers.
   2.1.0 - AI-assisted improvements to existing tools, including unified SIGEF and SNCI queries, rule-based symbology, advanced filters, backup dates, verified caching and parallel downloads through the QGIS network manager.
   2.0.5 - Replaced legacy GeoOne GeoServer access with Hugging Face datasets for INCRA, DNIT, RBMC, and GPS station queries, adding spatial filtering, local caching, and download integrity checks.
   2.0.4 - Fixed a bug in the SIGEF Memorial Converter tool for notary offices.
